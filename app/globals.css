@@ -43,6 +43,23 @@
   color-scheme: light;
 }
 
+/* v4 public site: one night-blue look with cream ink, taken from the mockups. */
+[data-site] {
+  --bg: #273149;
+  --fg: #edf0ef;
+  --muted: #a9b0bd;
+  --faint: #6f7a90;
+  --line: rgb(255 255 255 / 0.1);
+  --line-strong: rgb(255 255 255 / 0.24);
+  --accent: #f3ecc8;
+  --accent-fg: #273149;
+  --accent-ink: #f3ecc8;
+  --cream: #f3ecc8;
+  --red: #f73859;
+  --track: #9b9b9b;
+  color-scheme: dark;
+}
+
 @theme inline {
   --color-bg: var(--bg);
   --color-elev: var(--bg-elev);
@@ -56,11 +73,24 @@
   --color-accent-fg: var(--accent-fg);
   --color-accent-ink: var(--accent-ink);
   --color-chart: var(--chart);
+  --color-cream: var(--cream);
+  --color-red: var(--red);
+  --color-track: var(--track);
 
   --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-display: var(--font-europe-ext), var(--font-mogul-europe-ext), ui-sans-serif, sans-serif;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Cards and blocks easing up into place as they appear. */
+  --animate-rise: rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  @keyframes rise {
+    from {
+      opacity: 0;
+      translate: 0 24px;
+    }
+  }
 }
 
 /* ---------------------------------------------------------------------------
@@ -117,7 +147,273 @@
   mix-blend-mode: normal;
 }
 
+/* ---------------------------------------------------------------------------
+   Ring page change between the home screen and the inner pages (lib/transitions).
+   To Work / About: a thin cream ring spreads from the bottom centre of the
+   screen; nothing slides, the new page clears in behind the ring, faint right
+   at the line and fully clear a little way inside it. Going home the ring closes
+   back into that spot and the home screen clears in outside it.
+   --reveal is the ring's radius; the page mask and the ring itself both follow it.
+   --------------------------------------------------------------------------- */
+@property --reveal {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+[data-site] {
+  /* Bottom centre, level with the home menu's last item (the home page's --mark-b and --mark-w). */
+  --ring-x: 50vw;
+  --ring-y: calc(100svh - 3.6svh - clamp(40px, 4.4vw, 72px) * 16 / 57);
+  /* How far behind the line the page takes to go from faint to clear. */
+  --ring-soft: 35vmin;
+  /* Past every corner of the screen; and far enough that the faint band has left them too. */
+  --ring-far: hypot(50vw, 100svh);
+  --ring-end: calc(var(--ring-far) + var(--ring-soft));
+  /* Out of its starting spot without a jump, then easing off once it has left the screen. */
+  --ring-open: 1.5s cubic-bezier(0.35, 0.1, 0.25, 1) both;
+  /* Closes to a point a little past halfway; the rest is the home screen settling in round it. */
+  --ring-close: 1.4s cubic-bezier(0.5, 0, 0.25, 1) both;
+}
+
+/* Invisible anchor in the root layout; only its view-transition group is ever drawn. */
+.ring-marker {
+  position: fixed;
+  top: var(--ring-y);
+  left: var(--ring-x);
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+  view-transition-name: ring-marker;
+}
+::view-transition-old(ring-marker),
+::view-transition-new(ring-marker) {
+  display: none;
+}
+
+/* The page being left stays exactly where it is, under everything else. */
+::view-transition-old(.ring-under) {
+  animation: none;
+}
+::view-transition-group(.ring-under) {
+  z-index: 1;
+}
+::view-transition-group(.ring-open-reveal),
+::view-transition-group(.ring-close-reveal) {
+  z-index: 2;
+}
+
+::view-transition-new(.ring-open-reveal) {
+  animation: ring-open var(--ring-open);
+  mask-image: radial-gradient(
+    circle at var(--ring-x) var(--ring-y),
+    #000 calc(var(--reveal) - var(--ring-soft)),
+    rgb(0 0 0 / 0.1) var(--reveal),
+    transparent var(--reveal)
+  );
+  mask-repeat: no-repeat;
+}
+::view-transition-new(.ring-close-reveal) {
+  animation: ring-close var(--ring-close);
+  mask-image: radial-gradient(
+    circle at var(--ring-x) var(--ring-y),
+    transparent var(--reveal),
+    rgb(0 0 0 / 0.1) var(--reveal),
+    #000 calc(var(--reveal) + var(--ring-soft))
+  );
+  mask-repeat: no-repeat;
+}
+
+/* The ring: the marker's group, centred on the starting spot and sized by --reveal. */
+html:active-view-transition-type(ring-open)::view-transition-group(ring-marker),
+html:active-view-transition-type(ring-close)::view-transition-group(ring-marker) {
+  z-index: 3;
+  top: var(--ring-y);
+  left: var(--ring-x);
+  width: calc(2 * max(var(--reveal), 0px));
+  height: calc(2 * max(var(--reveal), 0px));
+  transform: none;
+  translate: -50% -50%;
+  border: 1.5px solid var(--cream);
+  border-radius: 50%;
+  box-shadow:
+    0 0 14px rgb(243 236 200 / 0.35),
+    inset 0 0 14px rgb(243 236 200 / 0.2);
+}
+html:active-view-transition-type(ring-open)::view-transition-group(ring-marker) {
+  animation:
+    ring-open var(--ring-open),
+    ring-appear var(--ring-open);
+}
+html:active-view-transition-type(ring-close)::view-transition-group(ring-marker) {
+  animation:
+    ring-close var(--ring-close),
+    ring-vanish var(--ring-close);
+}
+
+@keyframes ring-open {
+  from {
+    --reveal: 0px;
+  }
+  to {
+    --reveal: var(--ring-end);
+  }
+}
+@keyframes ring-close {
+  from {
+    --reveal: var(--ring-far);
+  }
+  to {
+    --reveal: calc(-1 * var(--ring-soft));
+  }
+}
+@keyframes ring-appear {
+  from {
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+}
+@keyframes ring-vanish {
+  42% {
+    opacity: 1;
+  }
+  56%,
+  to {
+    opacity: 0;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   «Холбогдох» panel (components/site/contact-panel): a <dialog> that slides in
+   from the right over a dimmed page, or rises from the bottom on phones.
+   --------------------------------------------------------------------------- */
+.contact-panel {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(100%, clamp(360px, 34vw, 520px));
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid rgb(243 236 200 / 0.14);
+  background: var(--bg);
+  color: var(--fg);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  translate: 100% 0;
+  transition:
+    translate 0.55s var(--ease-out-expo),
+    overlay 0.55s allow-discrete,
+    display 0.55s allow-discrete;
+}
+.contact-panel[open] {
+  translate: 0 0;
+}
+@starting-style {
+  .contact-panel[open] {
+    translate: 100% 0;
+  }
+}
+.contact-panel::backdrop {
+  /* The page's own night blue (#283149), so the dimmed page keeps its colour. */
+  background: rgb(40 49 73 / 0.72);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  transition:
+    opacity 0.4s,
+    overlay 0.55s allow-discrete,
+    display 0.55s allow-discrete;
+}
+.contact-panel[open]::backdrop {
+  opacity: 1;
+}
+@starting-style {
+  .contact-panel[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 639px) {
+  .contact-panel {
+    inset: auto 0 0 0;
+    width: 100%;
+    height: auto;
+    max-height: 92dvh;
+    border-left: 0;
+    border-top: 1px solid rgb(243 236 200 / 0.14);
+    border-radius: 24px 24px 0 0;
+    translate: 0 100%;
+  }
+  .contact-panel[open] {
+    translate: 0 0;
+  }
+  @starting-style {
+    .contact-panel[open] {
+      translate: 0 100%;
+    }
+  }
+  /* The page behind the sheet stays still. */
+  html:has(.contact-panel[open]) {
+    overflow: hidden;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Picture viewer on a project page (components/site/project-gallery): a <dialog>
+   over the whole screen, the page's night blue nearly solid behind the picture.
+   --------------------------------------------------------------------------- */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: rgb(40 49 73 / 0.95);
+  color: var(--fg);
+  overflow: hidden;
+  touch-action: pan-y;
+  opacity: 0;
+  transition:
+    opacity 0.3s,
+    overlay 0.3s allow-discrete,
+    display 0.3s allow-discrete;
+}
+.lightbox[open] {
+  opacity: 1;
+}
+@starting-style {
+  .lightbox[open] {
+    opacity: 0;
+  }
+}
+.lightbox::backdrop {
+  background: transparent;
+}
+html:has(.lightbox[open]) {
+  overflow: hidden;
+}
+
+/* Clicks during a move reach the page instead of getting lost in the overlay. */
+::view-transition {
+  pointer-events: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+
   *,
   *::before,
   *::after {
