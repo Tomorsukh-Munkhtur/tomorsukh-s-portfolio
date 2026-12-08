@@ -42,7 +42,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/work/[sl
  */
 const side = cn(
   split.left,
-  "pt-[calc(7.8svh_+_44px)] sm:row-span-3 sm:row-start-1 sm:flex sm:min-h-0 sm:flex-col sm:pt-[calc(7.8svh_-_30px)] sm:pb-[clamp(16px,3.6svh,32px)]",
+  "pt-[calc(7.8svh_+_44px)] split:row-span-3 split:row-start-1 split:flex split:min-h-0 split:flex-col split:pt-[calc(7.8svh_-_30px)] split:pb-[clamp(16px,3.6svh,32px)]",
 );
 const titleSize = "text-[clamp(26px,min(3.2vw,6.4svh),54px)]";
 
@@ -73,7 +73,7 @@ function ProjectSkeleton() {
   return (
     <>
       <div aria-hidden className={cn(side, "animate-pulse")}>
-        <div className="h-4 w-24 rounded-full bg-cream/10 sm:mt-5" />
+        <div className="h-4 w-24 rounded-full bg-cream/10 split:mt-5" />
         <div className="mt-[clamp(20px,4svh,40px)] h-3 w-28 rounded-full bg-cream/10" />
         <div className={cn("mt-5 h-[1.05em] w-4/5 rounded-xl bg-cream/10", titleSize)} />
         <div className={cn("mt-3 h-[1.05em] w-3/5 rounded-xl bg-cream/10", titleSize)} />
@@ -128,7 +128,7 @@ async function Project({ slug: slugPromise, locale }: { slug: Promise<string>; l
     <>
       <div className={side}>
         {/* Scrolls on its own when the write-up runs long; its edges fade like the right column. */}
-        <div className="[scrollbar-color:rgb(243_236_200/0.25)_transparent] [scrollbar-width:thin] sm:min-h-0 sm:flex-1 sm:overflow-y-auto sm:overscroll-contain sm:pt-5 sm:pr-4 sm:pb-10 sm:[mask-image:linear-gradient(to_bottom,transparent,#000_20px,#000_calc(100%_-_40px),transparent)]">
+        <div className="[scrollbar-color:rgb(243_236_200/0.25)_transparent] [scrollbar-width:thin] split:min-h-0 split:flex-1 split:overflow-y-auto split:overscroll-contain split:pt-5 split:pr-4 split:pb-10 split:[mask-image:linear-gradient(to_bottom,transparent,#000_20px,#000_calc(100%_-_40px),transparent)]">
           <Link
             href={localePath(locale, "/work")}
             className="group inline-flex items-center gap-2 text-sm text-muted transition-colors hover:text-cream"
@@ -192,7 +192,7 @@ async function Project({ slug: slugPromise, locale }: { slug: Promise<string>; l
         {prev && next && (
           <nav
             aria-label={`${dict.project.prev} / ${dict.project.next}`}
-            className="mt-8 flex shrink-0 items-center gap-4 max-sm:fixed max-sm:inset-x-0 max-sm:bottom-[calc(16px_+_env(safe-area-inset-bottom))] max-sm:z-10 max-sm:justify-center sm:mt-[clamp(16px,3svh,28px)]"
+            className="mt-8 flex shrink-0 items-center gap-4 stack:fixed stack:inset-x-0 stack:bottom-[calc(16px_+_env(safe-area-inset-bottom))] stack:z-10 stack:justify-center split:mt-[clamp(16px,3svh,28px)]"
           >
             <Link href={localePath(locale, `/work/${prev.slug}`)} aria-label={`${dict.project.prev}: ${t(prev, "title", locale)}`} className={pagerButton}>
               <svg aria-hidden viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.4} className="size-4">

@@ -82,7 +82,7 @@ export default async function HomePage() {
           {isLocal && (
             <Link
               href="/admin"
-              className="absolute bottom-4 left-18 z-20 rounded-full border border-line-strong px-3.5 py-1.5 text-xs text-muted transition-colors hover:bg-fg hover:text-bg"
+              className="absolute bottom-4 left-1/2 z-20 -translate-x-1/2 rounded-full border border-line-strong px-3.5 py-1.5 text-xs text-muted transition-colors hover:bg-fg hover:text-bg"
             >
               Админ →
             </Link>

@@ -3,6 +3,22 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 @custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
 
+/*
+ * Work, About and a project use two columns that stay put only when the screen is both wide
+ * and tall enough (`split`). Otherwise (`stack`: a phone either way up, a very short window)
+ * they become one column that scrolls, with the menu fixed along the bottom.
+ */
+@custom-variant split {
+  @media (width >= 40rem) and (height >= 30rem) {
+    @slot;
+  }
+}
+@custom-variant stack {
+  @media (width < 40rem), (height < 30rem) {
+    @slot;
+  }
+}
+
 /* ---------------------------------------------------------------------------
    Color tokens
    Dark (default) / light, shared by the admin and, until v3 gets its own

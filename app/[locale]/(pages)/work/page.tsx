@@ -22,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** Where the category buttons (left, under the title) and the list of names (right) go. */
 const place = {
-  filtersClassName: `${split.left} pt-6 sm:row-start-2 sm:self-start sm:pt-[clamp(16px,3.4svh,32px)]`,
+  filtersClassName: `${split.left} pt-6 split:row-start-2 split:self-start split:pt-[clamp(16px,3.4svh,32px)]`,
   listClassName: split.scroll,
 };
 

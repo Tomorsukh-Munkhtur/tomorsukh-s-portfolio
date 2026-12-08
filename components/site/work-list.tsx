@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { localePath } from "@/lib/i18n";
 import type { ImageAsset } from "@/lib/types";
 import { cn, pad } from "@/lib/utils";
@@ -152,13 +152,19 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), h
  * little late, tilting as it moves. It sits just above the hovered row (just below it when
  * there is no room above), so it never covers the name being pointed at. Mouse only:
  * hidden on touch screens, where its pictures are never loaded. Holds every cover at once
- * so moving from row to row swaps them without a wait.
+ * so moving from row to row swaps them without a wait. The box takes each cover's own
+ * shape, so the whole picture shows, never cropped.
  */
 function FollowPicture({ cards, hovered }: { cards: WorkCard[]; hovered: Hovered | null }) {
   const box = useRef<HTMLDivElement>(null);
   const row = useRef<HTMLElement | null>(null);
   const redraw = useRef<() => void>(() => {});
   const shown = hovered?.slug ?? null;
+  // The last cover shown keeps the box in its shape while it fades out.
+  const [last, setLast] = useState(shown);
+  if (shown && shown !== last) setLast(shown);
+  const cover = cards.find((c) => c.slug === (shown ?? last))?.cover;
+  const ratio = cover?.width && cover.height ? cover.width / cover.height : 16 / 10;
 
   useEffect(() => {
     row.current = hovered?.row ?? null;
@@ -234,9 +240,11 @@ function FollowPicture({ cards, hovered }: { cards: WorkCard[]; hovered: Hovered
     <div ref={box} aria-hidden className="pointer-events-none fixed top-0 left-0 z-30 hidden will-change-transform pointer-fine:block">
       <div
         className={cn(
-          "relative aspect-[16/10] w-[clamp(220px,22vw,380px)] overflow-hidden rounded-[clamp(10px,1vw,16px)] bg-[#404b69] shadow-[0_24px_60px_rgb(0_0_0/0.45)] ring-1 ring-cream/15 transition-[opacity,scale] duration-500 ease-out-expo",
+          // As wide as before, but narrower for an upright cover so it is never too tall.
+          "relative aspect-(--ratio) w-[min(clamp(220px,22vw,380px),calc(46svh*var(--ratio)))] overflow-hidden rounded-[clamp(10px,1vw,16px)] bg-[#404b69] shadow-[0_24px_60px_rgb(0_0_0/0.45)] ring-1 ring-cream/15 transition-[opacity,scale] duration-500 ease-out-expo",
           shown ? "scale-100 opacity-100" : "scale-75 opacity-0",
         )}
+        style={{ "--ratio": ratio } as CSSProperties}
       >
         {cards.map(
           (card) =>

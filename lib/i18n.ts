@@ -98,6 +98,11 @@ const mn = {
     lead: "Таны хайсан хуудас устсан эсвэл хэзээ ч байгаагүй байж магадгүй.",
     home: "Нүүр хуудас руу буцах",
   },
+  error: {
+    title: "Ямар нэг зүйл буруу боллоо",
+    lead: "Хуудсыг ачаалах үед алдаа гарлаа. Дахин оролдоод үзнэ үү.",
+    retry: "Дахин оролдох",
+  },
 };
 
 export type Dictionary = typeof mn;
@@ -192,6 +197,11 @@ const en: Dictionary = {
     title: "Page not found",
     lead: "The page you're looking for was moved, removed, or never existed.",
     home: "Back to home",
+  },
+  error: {
+    title: "Something went wrong",
+    lead: "The page couldn't load. Please try again.",
+    retry: "Try again",
   },
 };
 

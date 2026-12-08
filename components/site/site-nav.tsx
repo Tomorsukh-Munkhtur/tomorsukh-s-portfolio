@@ -37,6 +37,31 @@ export function ringTypes(from: Page | undefined, to: Page) {
  * that scrolls (`phoneMenu="bottom"`). A project page leaves the list out (`menu={false}`)
  * and has its own way back and on.
  */
+/**
+ * The bead menu laid sideways. On the home screen that happens below sm (a phone held
+ * upright), just above the tree. On Work, About and a project it happens whenever those
+ * pages stack into one column (`stack` in globals.css, which includes a phone on its side),
+ * and the menu is fixed along the bottom. Two full lists, so Tailwind sees every class.
+ */
+const sideways = {
+  tree: {
+    nav: "max-sm:bottom-[calc(var(--tree-u)*60.14*1494/1299*0.7_+_24px)] max-sm:left-1/2 max-sm:-translate-x-1/2 max-sm:[--col:clamp(84px,26vw,112px)]",
+    thread:
+      "max-sm:top-[10.5px] max-sm:right-[calc(var(--col)/2_-_26px)] max-sm:bottom-auto max-sm:left-[calc(var(--col)/2_-_26px)] max-sm:h-px max-sm:w-auto max-sm:before:top-1/2 max-sm:before:left-[-4px] max-sm:after:top-1/2 max-sm:after:left-[calc(100%+4px)]",
+    list: "max-sm:flex-row",
+    item: "max-sm:h-auto max-sm:w-(--col) max-sm:justify-center",
+    link: "max-sm:flex-col max-sm:gap-2.5",
+  },
+  bottom: {
+    nav: "stack:fixed stack:bottom-[calc(16px_+_env(safe-area-inset-bottom))] stack:left-1/2 stack:-translate-x-1/2 stack:[--col:clamp(84px,26vw,112px)]",
+    thread:
+      "stack:top-[10.5px] stack:right-[calc(var(--col)/2_-_26px)] stack:bottom-auto stack:left-[calc(var(--col)/2_-_26px)] stack:h-px stack:w-auto stack:before:top-1/2 stack:before:left-[-4px] stack:after:top-1/2 stack:after:left-[calc(100%+4px)]",
+    list: "stack:flex-row",
+    item: "stack:h-auto stack:w-(--col) stack:justify-center",
+    link: "stack:flex-col stack:gap-2.5",
+  },
+};
+
 export function SiteNav({
   locale,
   path,
@@ -54,6 +79,7 @@ export function SiteNav({
   className?: string;
 }) {
   const { nav } = getDictionary(locale);
+  const side = sideways[phoneMenu];
   const switchText = "font-display text-[clamp(10px,1.09vw,16px)] whitespace-nowrap text-fg";
 
   return (
@@ -74,27 +100,31 @@ export function SiteNav({
         <nav
           aria-label={nav.label}
           className={cn(
-            "pointer-events-auto absolute bottom-[calc(var(--mark-b)_+_var(--mark-w)*16/57_-_var(--step)/2)] left-[calc(5vw_-_11px)] [--step:clamp(36px,6.7svh,64px)] max-sm:left-1/2 max-sm:-translate-x-1/2 max-sm:[--col:clamp(84px,26vw,112px)]",
-            phoneMenu === "tree"
-              ? "max-sm:bottom-[calc(var(--tree-u)*60.14*1494/1299*0.7_+_24px)]"
-              : "max-sm:fixed max-sm:bottom-[calc(16px_+_env(safe-area-inset-bottom))]",
+            "pointer-events-auto absolute bottom-[calc(var(--mark-b)_+_var(--mark-w)*16/57_-_var(--step)/2)] left-[calc(5vw_-_11px)] [--step:clamp(36px,6.7svh,64px)]",
+            side.nav,
           )}
         >
           {/* The thread through the beads, with a small diamond at each end. */}
           <span
             aria-hidden
-            className="absolute top-[calc(var(--step)/2_-_26px)] bottom-[calc(var(--step)/2_-_26px)] left-[10.5px] w-px bg-cream/35 before:absolute before:top-[-4px] before:left-1/2 before:size-[5px] before:-translate-1/2 before:rotate-45 before:border before:border-cream after:absolute after:top-[calc(100%+4px)] after:left-1/2 after:size-[5px] after:-translate-1/2 after:rotate-45 after:border after:border-cream max-sm:top-[10.5px] max-sm:right-[calc(var(--col)/2_-_26px)] max-sm:bottom-auto max-sm:left-[calc(var(--col)/2_-_26px)] max-sm:h-px max-sm:w-auto max-sm:before:top-1/2 max-sm:before:left-[-4px] max-sm:after:top-1/2 max-sm:after:left-[calc(100%+4px)]"
+            className={cn(
+              "absolute top-[calc(var(--step)/2_-_26px)] bottom-[calc(var(--step)/2_-_26px)] left-[10.5px] w-px bg-cream/35 before:absolute before:top-[-4px] before:left-1/2 before:size-[5px] before:-translate-1/2 before:rotate-45 before:border before:border-cream after:absolute after:top-[calc(100%+4px)] after:left-1/2 after:size-[5px] after:-translate-1/2 after:rotate-45 after:border after:border-cream",
+              side.thread,
+            )}
           />
-          <ol className="relative flex flex-col max-sm:flex-row">
+          <ol className={cn("relative flex flex-col", side.list)}>
             {PAGES.map(([page, href]) => {
               const here = current === page;
               return (
-                <li key={page} className="flex h-(--step) items-center max-sm:h-auto max-sm:w-(--col) max-sm:justify-center">
+                <li key={page} className={cn("flex h-(--step) items-center", side.item)}>
                   <Link
                     href={localePath(locale, href)}
                     aria-current={here ? "page" : undefined}
                     transitionTypes={ringTypes(current, page)}
-                    className="group flex items-center gap-[17px] rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cream max-sm:flex-col max-sm:gap-2.5"
+                    className={cn(
+                      "group flex items-center gap-[17px] rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cream",
+                      side.link,
+                    )}
                   >
                     <NavBead here={here} />
                     <span className={cn(navText, "transition-colors", here ? "text-cream" : "text-cream/70 group-hover:text-cream")}>
