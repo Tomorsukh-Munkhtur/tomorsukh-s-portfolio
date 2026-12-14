@@ -53,6 +53,12 @@ create table if not exists public.site_settings (
   about_en    text not null default '',
   services_mn text not null default '',
   services_en text not null default '',
+  experience_years text not null default '',
+  tools       text not null default '',
+  process_mn  text not null default '',
+  process_en  text not null default '',
+  industries_mn text not null default '',
+  industries_en text not null default '',
   location_mn text not null default '',
   location_en text not null default '',
   email       text not null default '',
@@ -66,6 +72,12 @@ create table if not exists public.site_settings (
 -- Columns added after the first release (safe to re-run).
 alter table public.site_settings add column if not exists name_mn text not null default '';
 alter table public.site_settings add column if not exists name_script text not null default '';
+alter table public.site_settings add column if not exists experience_years text not null default '';
+alter table public.site_settings add column if not exists tools text not null default '';
+alter table public.site_settings add column if not exists process_mn text not null default '';
+alter table public.site_settings add column if not exists process_en text not null default '';
+alter table public.site_settings add column if not exists industries_mn text not null default '';
+alter table public.site_settings add column if not exists industries_en text not null default '';
 
 insert into public.site_settings (id, name, name_mn, name_script, accent)
 values (1, 'Tumursukh', 'Төмөрсүх', 'ᠲᠡᠮᠦᠷᠰᠦᠬᠡ', '')

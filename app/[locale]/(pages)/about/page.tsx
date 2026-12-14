@@ -6,7 +6,13 @@ import { split, SplitPage } from "@/components/site/split-page";
 import { getProjects, getSettings } from "@/lib/data";
 import { displayName, getDictionary, localePath, t } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
-import { lines, pad, paragraphs } from "@/lib/utils";
+import { cn, lines, pad, paragraphs } from "@/lib/utils";
+
+/** "Title — description" (en dash or hyphen also work, with spaces round them). */
+function pair(line: string) {
+  const m = line.match(/^(.*?)\s+[—–-]\s+(.*)$/);
+  return m ? { title: m[1].trim(), text: m[2].trim() } : { title: line, text: "" };
+}
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
@@ -25,9 +31,10 @@ const section = "mt-[clamp(48px,7vw,112px)] border-t border-cream/15 pt-[clamp(2
 const heading = "font-display text-[clamp(22px,2.2vw,36px)] leading-tight text-cream";
 
 /**
- * About, laid out like Work (SplitPage): the name, role, whether open to offers and two
- * counts on the left; the photo and introduction, skills, and how to get in touch on the
- * right. All text comes from the admin.
+ * About, laid out like Work (SplitPage): the name, role, whether open to offers and the counts
+ * (years, projects, disciplines) on the left; on the right the photo and introduction, skills
+ * and tools, how I work, industries, brands, and how to get in touch. All text comes from the
+ * admin; the brands come from the projects' client field. Empty parts are left out.
  */
 export default async function AboutPage() {
   const locale = await getLocale();
@@ -41,6 +48,21 @@ export default async function AboutPage() {
   const services = lines(t(settings, "services", locale));
   const location = t(settings, "location", locale);
   const disciplines = new Set(projects.map((p) => p.category_id).filter(Boolean)).size;
+  const years = settings.experience_years.trim();
+  const tools = lines(settings.tools);
+  const process = lines(t(settings, "process", locale)).map(pair);
+  const industries = lines(t(settings, "industries", locale)).map(pair);
+
+  // Brands, from each project's client, in the order of the work list; each links to its first project.
+  const clients = [
+    ...projects
+      .reduce((all, p) => {
+        const name = (p.client ?? "").trim();
+        if (name && !all.has(name)) all.set(name, { name, slug: p.slug });
+        return all;
+      }, new Map<string, { name: string; slug: string }>())
+      .values(),
+  ];
 
   const contacts = [
     settings.email && { label: dict.contact.email, value: settings.email, href: `mailto:${settings.email}` },
@@ -52,7 +74,16 @@ export default async function AboutPage() {
     <SplitPage locale={locale} path="/about" current="about">
       <header className={split.top}>
         <Eyebrow>{dict.about.eyebrow}</Eyebrow>
-        <h1 className="mt-[clamp(14px,2.4svh,24px)] font-display text-[clamp(36px,min(5vw,10svh),88px)] leading-[0.95] text-balance break-words text-cream">
+        {/*
+          The name is one word, so it is sized to fit the left column on one line: the display face
+          is about 0.77em a letter in Latin and Cyrillic, and the column is --side less its left padding.
+        */}
+        <h1
+          className="mt-[clamp(14px,2.4svh,24px)] font-display leading-[0.95] text-balance break-words text-cream"
+          style={{
+            fontSize: `clamp(36px, min(5vw, 10svh, calc((var(--side) - 5vw + 11px) / ${(Math.max(name.length, 1) * 0.77).toFixed(2)})), 88px)`,
+          }}
+        >
           {name}
         </h1>
         {role && <p className="mt-[clamp(10px,1.8svh,16px)] font-display text-[clamp(13px,1.1vw,18px)] text-cream/70">{role}</p>}
@@ -65,12 +96,23 @@ export default async function AboutPage() {
           {settings.available ? dict.hero.available : dict.hero.unavailable}
         </p>
 
-        <dl className="mt-[clamp(18px,3.4svh,32px)] grid max-w-sm grid-cols-2 gap-6 border-t border-cream/15 pt-[clamp(12px,2.2svh,20px)]">
-          <div>
+        <dl
+          className={cn(
+            "mt-[clamp(18px,3.4svh,32px)] grid gap-6 border-t border-cream/15 pt-[clamp(12px,2.2svh,20px)]",
+            years ? "max-w-md grid-cols-3" : "max-w-sm grid-cols-2",
+          )}
+        >
+          {years && (
+            <div className="flex flex-col justify-between">
+              <dt className="text-xs tracking-[0.14em] text-cream/50 uppercase">{dict.about.years}</dt>
+              <dd className="mt-2 font-display text-[clamp(28px,min(3vw,6svh),48px)] leading-none text-cream">{years}</dd>
+            </div>
+          )}
+          <div className="flex flex-col justify-between">
             <dt className="text-xs tracking-[0.14em] text-cream/50 uppercase">{dict.about.projectsDone}</dt>
             <dd className="mt-2 font-display text-[clamp(28px,min(3vw,6svh),48px)] leading-none text-cream">{projects.length}</dd>
           </div>
-          <div>
+          <div className="flex flex-col justify-between">
             <dt className="text-xs tracking-[0.14em] text-cream/50 uppercase">{dict.about.categories}</dt>
             <dd className="mt-2 font-display text-[clamp(28px,min(3vw,6svh),48px)] leading-none text-cream">{disciplines}</dd>
           </div>
@@ -123,21 +165,102 @@ export default async function AboutPage() {
           </div>
         </section>
 
-        {/* Skills */}
-        {services.length > 0 && (
+        {/* Skills, and the tools under them */}
+        {(services.length > 0 || tools.length > 0) && (
           <section className={section}>
             <div className="flex items-baseline justify-between gap-4">
               <h2 className={heading}>{dict.about.services}</h2>
-              <p className="font-mono text-xs text-cream/50">{pad(services.length)}</p>
+              {services.length > 0 && <p className="font-mono text-xs text-cream/50">{pad(services.length)}</p>}
             </div>
-            <ol className="mt-[clamp(16px,2vw,28px)] grid gap-x-10 md:grid-cols-2">
-              {services.map((s, i) => (
-                <li key={i} className="flex items-baseline gap-4 border-b border-cream/10 py-4">
-                  <span className="font-mono text-xs text-cream/45 tabular-nums">{pad(i + 1)}</span>
-                  <span className="text-[clamp(15px,1.1vw,18px)] text-cream/90">{s}</span>
+            {services.length > 0 && (
+              <ol className="mt-[clamp(16px,2vw,28px)] grid gap-x-10 md:grid-cols-2">
+                {services.map((s, i) => (
+                  <li key={i} className="flex items-baseline gap-4 border-b border-cream/10 py-4">
+                    <span className="font-mono text-xs text-cream/45 tabular-nums">{pad(i + 1)}</span>
+                    <span className="text-[clamp(15px,1.1vw,18px)] text-cream/90">{s}</span>
+                  </li>
+                ))}
+              </ol>
+            )}
+            {tools.length > 0 && (
+              <div className="mt-[clamp(20px,2.4vw,32px)] flex flex-wrap items-center gap-x-5 gap-y-3">
+                <h3 className="text-xs tracking-[0.14em] text-cream/50 uppercase">{dict.about.tools}</h3>
+                <ul className="flex flex-wrap gap-2">
+                  {tools.map((tool) => (
+                    <li key={tool} className="rounded-full border border-cream/25 px-4 py-2 text-sm text-cream/90">
+                      {tool}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* How I work: numbered steps in cards */}
+        {process.length > 0 && (
+          <section className={section}>
+            <div className="flex items-baseline justify-between gap-4">
+              <h2 className={heading}>{dict.about.process}</h2>
+              <p className="font-mono text-xs text-cream/50">{pad(process.length)}</p>
+            </div>
+            <ol className="mt-[clamp(16px,2vw,28px)] grid gap-3 md:grid-cols-2">
+              {process.map((step, i) => (
+                <li
+                  key={i}
+                  className="rounded-[clamp(14px,1.4vw,22px)] border border-cream/15 bg-cream/[0.03] p-[clamp(18px,1.8vw,28px)]"
+                >
+                  <span className="font-mono text-xs text-red tabular-nums">{pad(i + 1)}</span>
+                  <h3 className="mt-3 font-display text-[clamp(17px,1.35vw,22px)] leading-tight text-cream">{step.title}</h3>
+                  {step.text && <p className="mt-2.5 text-[clamp(14px,1vw,16px)] leading-relaxed text-fg/70">{step.text}</p>}
                 </li>
               ))}
             </ol>
+          </section>
+        )}
+
+        {/* Industries, each with the work done in it */}
+        {industries.length > 0 && (
+          <section className={section}>
+            <div className="flex items-baseline justify-between gap-4">
+              <h2 className={heading}>{dict.about.industries}</h2>
+              <p className="font-mono text-xs text-cream/50">{pad(industries.length)}</p>
+            </div>
+            <dl className="mt-[clamp(16px,2vw,28px)] divide-y divide-cream/10 border-y border-cream/10">
+              {industries.map((x, i) => (
+                <div key={i} className="grid gap-1 py-4 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:items-baseline md:gap-8">
+                  <dt className="font-display text-[clamp(16px,1.25vw,20px)] text-cream">{x.title}</dt>
+                  {x.text && <dd className="text-[clamp(14px,1vw,16px)] text-fg/65">{x.text}</dd>}
+                </div>
+              ))}
+            </dl>
+          </section>
+        )}
+
+        {/* Brands: a grid of names, each opening its project */}
+        {clients.length > 0 && (
+          <section className={section}>
+            <div className="flex items-baseline justify-between gap-4">
+              <h2 className={heading}>{dict.about.clients}</h2>
+              <p className="font-mono text-xs text-cream/50">{pad(clients.length)}</p>
+            </div>
+            <ul className="mt-[clamp(16px,2vw,28px)] grid grid-cols-2 border-t border-l border-cream/12 md:grid-cols-3">
+              {clients.map((c) => (
+                <li key={c.name} className="border-r border-b border-cream/12">
+                  <Link
+                    href={localePath(locale, `/work/${c.slug}`)}
+                    className="group flex h-full min-h-[clamp(76px,7vw,108px)] items-end justify-between gap-3 p-[clamp(14px,1.4vw,22px)] transition-colors hover:bg-cream/5"
+                  >
+                    <span className="font-display text-[clamp(14px,1.1vw,18px)] leading-tight text-cream/90 group-hover:text-cream">
+                      {c.name}
+                    </span>
+                    <span aria-hidden className="text-sm text-cream/40 transition-[translate,color] group-hover:translate-x-0.5 group-hover:text-red">
+                      →
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </section>
         )}
 

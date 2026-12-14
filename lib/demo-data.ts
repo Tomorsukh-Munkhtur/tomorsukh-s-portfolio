@@ -27,6 +27,14 @@ export const demoSettings: Settings = {
     "For 7+ years I've designed brand identities, web and mobile interfaces, and printed matter. To me, good design isn't just about looking good — it has to be clear and genuinely useful to people.\n\nEvery project starts with questions: who is this brand speaking to, what should it say, and why? Only then do colour, form and type follow.\n\nOff the clock I take photos, travel the countryside and study Mongolian lettering.",
   services_mn: "Брэнд таних тэмдэг\nЛого дизайн\nUI/UX дизайн\nВеб дизайн\nСав баглаа боодол\nПостер ба хэвлэмэл",
   services_en: "Brand identity\nLogo design\nUI/UX design\nWeb design\nPackaging\nPosters & print",
+  experience_years: "7+",
+  tools: "Figma\nAdobe Illustrator\nAdobe Photoshop\nBlender",
+  process_mn:
+    "Судлах — Брэнд, хэрэглэгч, зах зээлийг судалж зорилгоо тодорхойлно.\nБүтээх — Санаа, бүтэц, анхны хувилбаруудыг гаргана.\nНарийвчлах — Сонгосон чиглэлээ дэлгэрүүлж, туршиж сайжруулна.\nХүлээлгэн өгөх — Эцсийн файл, гарын авлагыг бэлтгэнэ.",
+  process_en:
+    "Discover — Research the brand, its people and its market, and set the goal.\nShape — Sketch ideas, structure and first drafts.\nRefine — Develop the chosen direction, test it and polish it.\nDeliver — Prepare final files and guidelines.",
+  industries_mn: "Хоол, ундаа — Nomad Coffee\nГоо сайхан — Orchid Lab\nСоёл, арга хэмжээ — Цагаан сарын баяр",
+  industries_en: "Food & drink — Nomad Coffee\nBeauty — Orchid Lab\nCulture & events — Tsagaan Sar Festival",
   location_mn: "Улаанбаатар, Монгол",
   location_en: "Ulaanbaatar, Mongolia",
   email: "hello@example.com",

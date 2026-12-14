@@ -64,6 +64,16 @@ export type Settings = {
   about_en: string;
   services_mn: string;
   services_en: string;
+  /** About page: how long in the trade, e.g. "5+"; empty hides the count. */
+  experience_years: string;
+  /** About page: one tool per line. */
+  tools: string;
+  /** About page: one step per line, "Title — description". */
+  process_mn: string;
+  process_en: string;
+  /** About page: one industry per line, "Industry — projects". */
+  industries_mn: string;
+  industries_en: string;
   location_mn: string;
   location_en: string;
   email: string;

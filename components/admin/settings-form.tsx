@@ -123,10 +123,7 @@ export function SettingsForm({ settings }: { settings: Settings }) {
             <Field label="Миний тухай (дэлгэрэнгүй)" hint="Хоосон мөрөөр догол мөр тусгаарлана.">
               <Textarea value={form[`about_${l}`]} onChange={(e) => set(`about_${l}`, e.target.value)} rows={8} />
             </Field>
-            <Field
-              label="Ур чадвар"
-              hint="Мөр бүрт нэг. Зотны «Ур чадвар ба хэрэгсэл» фрейм болон Тухай хуудсанд гарна. Хэрэгслүүдийг бүтээлүүдээс автоматаар цуглуулна."
-            >
+            <Field label="Ур чадвар" hint="Мөр бүрт нэг. Тухай хуудсанд дугаартай жагсаалт болж гарна.">
               <Textarea
                 value={form[`services_${l}`]}
                 onChange={(e) => set(`services_${l}`, e.target.value)}
@@ -135,6 +132,51 @@ export function SettingsForm({ settings }: { settings: Settings }) {
             </Field>
             <Field label="Байршил">
               <Input value={form[`location_${l}`]} onChange={(e) => set(`location_${l}`, e.target.value)} />
+            </Field>
+          </div>
+        </Card>
+
+        <Card>
+          <div className="mb-5 flex items-center justify-between gap-4">
+            <div>
+              <h2 className="text-sm font-medium">Тухай хуудасны хэсгүүд</h2>
+              <p className="mt-1 text-xs text-muted">Хоосон үлдээсэн хэсэг сайтад харагдахгүй.</p>
+            </div>
+            <LangTabs value={lang} onChange={setLang} />
+          </div>
+          <div className="space-y-4">
+            <div className="grid gap-4 sm:grid-cols-[10rem_minmax(0,1fr)]">
+              <Field label="Туршлага (жил)" hint="Жишээ: 5+">
+                <Input value={form.experience_years} onChange={(e) => set("experience_years", e.target.value)} placeholder="5+" />
+              </Field>
+              <Field label="Ашигладаг программ" hint="Мөр бүрт нэг. Хоёр хэлэнд адилхан.">
+                <Textarea value={form.tools} onChange={(e) => set("tools", e.target.value)} rows={4} />
+              </Field>
+            </div>
+            <Field
+              label="Ажлын арга барил"
+              hint={
+                <>
+                  Мөр бүрт нэг алхам: <code className="font-mono text-fg">Гарчиг — тайлбар</code>
+                </>
+              }
+            >
+              <Textarea value={form[`process_${l}`]} onChange={(e) => set(`process_${l}`, e.target.value)} rows={5} />
+            </Field>
+            <Field
+              label="Ажилласан салбарууд"
+              hint={
+                <>
+                  Мөр бүрт нэг салбар: <code className="font-mono text-fg">Салбар — төслүүд</code>. Хамтран ажилласан брэндүүдийг
+                  бүтээлийн «Үйлчлүүлэгч» талбараас автоматаар цуглуулна.
+                </>
+              }
+            >
+              <Textarea
+                value={form[`industries_${l}`]}
+                onChange={(e) => set(`industries_${l}`, e.target.value)}
+                rows={6}
+              />
             </Field>
           </div>
         </Card>
